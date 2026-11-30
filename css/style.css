@@ -62,3 +62,28 @@ img{max-width:100%;}
     padding:5px;
     text-align: center;
 }
+
+.code-desc {
+  margin-bottom: 8px;
+  font-size: 0.95em;
+}
+
+.highlight {
+  color: #d9534f; /* 目に優しい赤色 */
+  font-weight: bold;
+}
+
+/* コードブロックの装飾（ダークテーマ風） */
+pre {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  padding: 16px;
+  border-radius: 6px;
+  overflow-x: auto; /* 横長になった時にスクロールさせる */
+  margin-top: 0;
+}
+
+code {
+  font-family: Consolas, Monaco, 'Andale Mono', monospace;
+  font-size: 0.95em;
+}

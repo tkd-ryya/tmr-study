@@ -28,23 +28,19 @@
             <p><a href="#nav">TOP</a></p>
             <p><a href="python.html">戻る</a></p><br>
             <ol>
-                <li><a href="#datetime">日付を datetime に変換する。</a></li>
-                <li><a href="#numeric">dfのA列を数値に変換する。</a></li>
-                <li><a href="#list化">dfのA列をリストに変換する。</a></li>
-                <li><a href="#データフレーム化">リストをデータフレームに変換する。</a></li>
+                <li><a href="#データ型の変換">データ型の変換</a></li>
+                <li><a href="#列名の変更">列名の変更</a></li>
                 <li><a href="#列名取得">列名を取得する。</a></li>
                 <li><a href="#条件抽出">条件抽出</a></li>
-                <li><a href="#groupby">groupby</a></li>
-                <li><a href="#merge">merge</a></li>
-                <li><a href="#欠損値処理">欠損値処理</a></li>
+                <li><a href="#groupby">グループごとに集計（groupby）</a></li>
+                <li><a href="#merge">データの結合（merge）</a></li>
+                <li><a href="#欠損値処理">欠損値処理（）</a></li>
                 <li><a href="#sort/drop_duplicates">sort/重複行の削除</a></li>
-                <li><a href="#時間平均">時間平均</a></li>
                 <li><a href="#関数定義">関数を定義して条件で分岐を行う</a></li>
                 <li><a href="#高速化">df読込の高速化</a></li>
                 <li><a href="#ファイル名抽出">ファイル名抽出</a></li>
                 <li><a href="#複数のdfをエクセルに纏めて保存する">複数のdfをエクセルに纏めて保存する</a></li>
                 <li><a href="#グラフのPDF化">複数のグラフ画像を1つのPDFで出力する。</a></li>
-                <li><a href="#メモリ最適化">メモリ最適化</a></li>
                 <li><a href="#相関係数">相関係数</a></li>
                 <li><a href="#周囲NG指定">周囲NG指定</a></li>
                 <li><a href="#データ数の表示数変更">データ数の表示数変更</a></li>
@@ -53,52 +49,81 @@
                 <li><a href="#不良率の変化見積もり">不良率の変化見積もり</a></li>
                 <li><a href="#不良マップの合成">不良マップの合成</a></li>
                 <li><a href="#パーセンタイル幅">パーセンタイル幅</a></li>
+                <li><a href="#pivot_table">pivot_table</a></li>
             </ol>
         </div>
 
         <div class="main_frame">
         <h3>【Pandas】</h3>
             <ol>
-                <li id="datetime">日付を datetime に変換する。</li>
-                    <p>df["date"] = pd.to_datetime(df["date"])</p><br>
+                <li id="データ型の変換">
+                    <h4>データ型の変換</h4>
+                    <p class="code-desc">
+                        <span class = "highlight">列をdatetime型に変換する。</span>
+                    </p>
+                        <pre><code>df["date"] = pd.to_datetime(df["date"])</pre></code>
 
-                <li id="numeric">dfのA列を数値に変換する。</li>
-                    <p>df["A"] = pd.to_numeric(df["A"] , errors = "coerce")</p><br>
+                    <p class="code-desc">
+                        <span class = "highlight">列を数値型に変換する。</span>
+                    </p>
+                        <pre><code>df["A"] = pd.to_numeric(df["A"] , errors = "coerce")</pre></code>
 
-                <li id="list化">dfのA列をリストに変換する。</li>
-                    <p>A_list = df["A"].to_list()</p><br>
+                    <p class="code-desc">
+                        <span class = "highlight">A列をリスト型に変換する。</span>
+                    </p>
+                        <pre><code>A_list = df["A"].to_list()</pre></code>
 
-                <li id="データフレーム化">リストをデータフレームに変換する。</li>
-                    <pre><code>
-df = pd.DataFrame({"list_xx":xx , "list_yy":yy , "list_zz":zz})
-                    </code></pre>
+                    <p class="code-desc">
+                        <span class = "highlight">リストをデータフレーム型に変換する。</span>
+                    </p>
+                        <pre><code>df = pd.DataFrame({"list_xx":xx , "list_yy":yy , "list_zz":zz})</pre></code>                          
+                </li>
+                <br><br>
+
+                <li id="列名の変更">列名の変更
+
+                    <p class="code-desc">
+                        <span class = "highlight">列名を変更する。</span>
+                    </p>
+                    <image src="images/python_列名の変更.png" alt="" width="400px"></image>
+                    <pre><code>df = df.rename(columns={"value":"測定値"})<br>print(df)</pre></code>
+                </li>
+                <br><br>
                 
                 <li id="列名取得">列名取得</li>
-                    <pre><code>
-print(df.columns)
-                    </code></pre>
-
+                    <pre><code>print(df.columns)</code></pre>
+                <br><br>
+                
                 <li id="条件抽出">条件抽出</li>
-                    <p>① A列が100以上の行だけを抽出する。</p>
-                    <p>df_sub = df[df["A"]>=100]</p>
-                    <p>② lotが530C9、且つ、A列が100以上の列だけを抽出する。</p>
-                    <p>df_sub = df[(df["lot"]=="530C9") & (df["A"]>=100)]</p>
-                    <p>③ 判定列を作成し、Aが100より大きい行をNG、それ以外をOKにする。</p>
-                    <p>df["判定"] = np.where(df["A"]>=100 , "NG","OK")</p><br>
-                
+                    <p class="code-desc">
+                        <span class = "highlight">and条件で条件が2つの場合</span>
+                    </p>                        
+                    <pre><code>df = df[(条件1) & (条件2)].copy()</code></pre>
+
+                    <p class="code-desc">
+                        <span class = "highlight">or条件で条件が2つの場合</span>
+                    </p>
+                    <pre><code>df = df[(条件1) | (条件2)].copy()</code></pre>
+
+                    <p class="code-desc">
+                        <span class = "highlight">判定列を作成し、Aが100より大きい行をNG、それ以外をOKにする。</span>
+                    </p>
+                    <pre><code>df["判定"] = np.where(df["A"]>=100 , "NG","OK").copy()</code></pre>                    
+                    <br><br>
+
                 <li id="groupby">groupby</li>
-                    <p>① ロットごとのSensitivityの平均を求める。</p>
-                    <p>df.groupby("lot")["Sensitivity"].mean()</p>
-                    <p>② 複数集計</p>
-                    <p>df.groupby("lot")["Sensitivity"].agg(["mean","max","min","count"])</p>
-                    <p>③ 条件付きgroupby</p>
-                    <p>df[df["Sensitivity"]>0].groupby("lot")["Sensitivity"].mean()</p><br>
+                    <p class="code-desc">
+                        <span class = "highlight">Valueが0以上のProdごとのValueの平均を求める。</span>
+                    </p>                    
+                    <pre><code>Sens_mean = df[df["Value"]>0].groupby("Prod")["value"].mean()</code></pre>
+                    <br><br>
                 
-                <li id="merge">merge</li>
-                    <p>df = df.merge(df_address , on="GrobalAddress" , how="left")</p>
-                    <p> # left:d1基準。d1の行はすべて残し、df_addressにないものはNaN(１番よく使う。)</p>
-                    <p> # right:d2基準。</p>
-                    <p> # inner:dfとdf_addressの両方に存在するキーの行だけ</p>
+                <li id="merge">データの結合（merge）</li>
+                    <p class="code-desc">
+                        <span class = "highlight">ロットナンバーやアドレスでファイルを結合する。</span>
+                    </p>
+                    <pre><code>df = pd.merge(df, df_address , on=["x","y"] , how="left")</code></pre>
+                    <p> # inner:dfとdf_addressの両方に存在するキーの行だけを残す。片方にしかない行は除外される。</p>
                     <p> # outer:dfとdf_addressの行をすべて残す。全部盛り。</p><br>
 
                 <li id="欠損値処理">欠損値(Nan)処理</li>
@@ -112,36 +137,38 @@ print(df.columns)
                     <p>df = df.drop_dulicates(subset="lot",keep="last")</p>
                     <p># 「keep="last"」は、同じロットナンバーがあるときに、最後の1件だけを残すという意味。複数回の検査がある場合、最後の検査データが残る。</p><br>
                 
-                <li id="時間平均">時間平均</li>
-                    <p>df["time"] = pd.to_datetime(df["time"])</p>
-                    <p>df.set_index("time").resample("1H").mean()</p><br>
                 
                 <li id="関数定義">関数を定義して条件で分岐を行う</li>
-                    <p>def class_test(x):</p>
-                    <p>&ensp;&ensp;&ensp;&ensp;if x<=30:</p>
-                    <p>&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;return&ensp;"c"</p>
-                    <p>&ensp;&ensp;&ensp;&ensp;elif x<=60:</p>
-                    <p>&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;return&ensp;"B"</p>
-                    <p>&ensp;&ensp;&ensp;&ensp;else:</p>
-                    <p>&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;return&ensp;"A"</p>
-                    <p>df["rank"] = df["test"].apply(class_test)</p><br>
+                    <p class="code-desc">
+                        <span class = "highlight">class_testという関数を定義する。</span>
+                    </p>
+                    <pre><code>def class_test(x):
+    if x<=30:
+        return "c"
+    elif x<=60:
+        return "B"
+    else:
+        return "A"
+    df["rank"] = df["test"].apply(class_test)</code></pre><br><br>
 
-                <li id="高速化">df読込の高速化</li>
-                    <p>①「必要な列だけ読み込む」</p>
-                    <p>usecols = ["lot","date","Sensitivity"]</p>
-                    <p>df = pd.read_csv(csv_file , usecols=usecols)</p><br>
 
-                    <p>②「読み込んだ結果を結合する場合はまとめる」</p>
-                    <p>dfs = []</p>
-                    <p>for file in files:</p>
-                    <p>&ensp;&ensp;&ensp;&ensp;dfs.append(pd.read_csv(file,usecols = usecols))</p>
-                    <p>df = pd.concat(dfs , ignore_index = True)</p>
-                    <p># ignore_index=Trueは、結合後にndexを振りなおすという意味。</p><br>
+                <li id="高速化">df読込の高速化（メモリの最適化）</li>
+                    <p class="code-desc">
+                        <span class = "highlight">ループ内で読み込んだdfをまとめて、1回だけで読み込む</span>
+                    </p>
+                    <pre><code>dfs = []
+dtypes = {"LOT":"str", "Value":"int32"}
+for file in files:
+    dfs.append(pd.read_csv(file,usecols = usecols,dtype=dtypes))
+df = pd.concat(dfs , ignore_index = True)</code></pre>
+
+                    <p># 先にファイルを1つだけ読みこみ、df.info()で型を確認し、dtypeを指定するとよい。</p><br>
                 
                 <li id="ファイル名抽出">ファイル名抽出</li>
-                    <p>from pathlib import Path</p>
-                    <p>files = //C:/user/takeda/folder/file.csv</a>
-                    <p>names = [Path(f).stem for f in files]</p><br>
+                    <pre><code>from pathlib import Path
+files = //C:/user/takeda/folder/file.csv
+names = [Path(f).stem for f in files]</code></pre>
+                    <br><br>
 
                 <li id="複数のdfをエクセルに纏めて保存する" >複数のdfをエクセルに纏めて保存する</li>
                     <img src="images/python_エクセルに纏めて保存_01.png" alt=""><br><br>
@@ -159,8 +186,6 @@ print(df.columns)
                     <p>&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;pdf.savefig(fig)</p>
                     <p>&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;plt.close(fig)</p><br>
 
-                <li id="メモリ最適化">メモリ最適化</li>
-                    <p>df = pd.read_csv(file,dtype={"lot":"category","測定値":"float32"})</p><br>
                 
                 <li id="相関係数">相関係数</li>
                     <p>correlation = df['A'].corr(df['B'])</p>
@@ -427,6 +452,30 @@ for LOT in LOT_LIST:
 
 df_result = pd.DataFrame(result_list)
                     </code></pre>
+<br><br>
+                <li id="pivot_table">pivot_table</li>
+                    <p class="code-desc">
+                        <span class = "highlight">pivot_tableの例</span>
+                    </p>                
+                    <pre><code>pivot_sales = pd.pivot_table(
+    full_sales_df,
+    index = ["store_name","store_type"], # 出力の行
+    columns = "category", # 出力の列
+    values = "amount", # 集計する列名（intかfloat）
+    aggfunc = ["mean","sum","std","size"], # 集計方法（count：件数(欠損値含まない)、size：件数(欠損値含む)、nunique：重複を除いた種類数）
+    fill_value = 0, # 数字がない場所は0で埋める
+)#.reset_index()
+
+print("\n")
+print(pivot_sales.columns)
+print("\n")
+print(pivot_sales["mean"])
+print("\n")
+print(pivot_sales["mean"]["フード"])</code></pre>
+                    <p class="code-desc">
+                        <span class = "highlight">出力イメージ</span>
+                    </p>       
+                    <img src="images/python_pivot_table.png" alt="" wdth="500px">
         </div>
     </main>
 </body>
