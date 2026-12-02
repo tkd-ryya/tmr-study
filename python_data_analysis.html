@@ -50,6 +50,8 @@
                 <li><a href="#不良マップの合成">不良マップの合成</a></li>
                 <li><a href="#パーセンタイル幅">パーセンタイル幅</a></li>
                 <li><a href="#pivot_table">pivot_table</a></li>
+                <li><a href="#WasserStein距離">WasserStein距離</a></li>
+                <li><a href="#周辺アドレスとの比較">周辺アドレスとの比較</a></li>
             </ol>
         </div>
 
@@ -476,6 +478,186 @@ print(pivot_sales["mean"]["フード"])</code></pre>
                         <span class = "highlight">出力イメージ</span>
                     </p>       
                     <img src="images/python_pivot_table.png" alt="" wdth="500px">
+                <li id ="WasserStein距離">WasserStein距離</li>
+                    <pre><code>
+import numpy as np
+from scipy.stats import wasserstein_distance
+
+# 通常時の測定値
+normal = np.array([0.1, 0.2, -0.1, 0.3, -0.2, 0.1])
+
+# 今回の測定値
+current = np.array([2.1, 2.2, 1.8, 2.3, 1.7, 2.1])
+
+# ① 補正なし
+w_raw = wasserstein_distance(normal, current)
+
+# ② それぞれの中央値を0に補正
+normal_center = normal - np.median(normal)
+current_center = current - np.median(current)
+
+w_center = wasserstein_distance(
+    normal_center,
+    current_center
+)
+
+print("Wasserstein（補正なし）:", w_raw)
+print("Wasserstein（中央値補正）:", w_center)
+                    </code></pre>
+                <li id ="周辺アドレスとの比較">周辺アドレスとの比較</li>
+                    <pre><code>
+import pandas as pd
+import numpy as np
+
+# サンプルデータ
+df = pd.DataFrame({
+    "X": [0,1,2,0,1,2,0,1,2],
+    "Y": [0,0,0,1,1,1,2,2,2],
+    "Value": [
+        0.1, 0.2, 0.1,
+        0.0, 2.0, 0.1,
+        0.2, 0.1, 0.0
+    ]
+})
+
+# X・Y座標を行列に変換
+map_df = df.pivot(
+    index="Y",
+    columns="X",
+    values="Value"
+)
+
+# NumPy配列に変換
+wafer_map = map_df.to_numpy()
+
+print(wafer_map)
+
+from scipy.ndimage import generic_filter
+import numpy as np
+
+def calc_local_diff(wafer_map, size=3):
+
+    # 近傍範囲
+    footprint = np.ones(
+        (size, size),
+        dtype=bool
+    )
+
+    # 中央を除外
+    center = size // 2
+    footprint[center, center] = False
+
+    # 周囲の中央値
+    neighbor_median = generic_filter(
+        wafer_map,
+        function=lambda x: np.nanmedian(
+            x[np.isfinite(x)]
+        ) if np.isfinite(x).any() else np.nan,
+        footprint=footprint,
+        mode="constant",
+        cval=np.nan
+    )
+    print(neighbor_median)
+
+    # 局所差分
+    local_diff = wafer_map - neighbor_median
+
+    return neighbor_median, local_diff
+
+neighbor_3, diff_3 = calc_local_diff(wafer_map, size=3) # neibor_3:周囲の中央値、diff_3:局所差分
+# diff_5 = calc_local_diff(wafer_map, size=5)
+# diff_7 = calc_local_diff(wafer_map, size=7)
+
+# 絶対値で評価
+local_diff_abs = np.abs(diff_3)
+
+print(diff_3)
+
+# 局所差分の閾値
+threshold = 0.5
+
+# 閾値を超えたアドレス
+ng_mask = local_diff_abs > threshold
+
+# 座標を取得
+ng_y, ng_x = np.where(ng_mask)
+
+result = pd.DataFrame({
+    "X": map_df.columns.to_numpy()[ng_x],
+    "Y": map_df.index.to_numpy()[ng_y],
+    "Value": wafer_map[ng_y, ng_x],
+    "Neighbor_Median": neighbor_3[ng_y, ng_x],
+    "Local_Diff": diff_3[ng_y, ng_x]
+})
+
+print(result)
+
+from scipy.ndimage import label
+
+# 8方向の隣接を同一クラスタとする
+structure = np.ones((3, 3), dtype=int)
+
+# クラスタリング
+labels, num_clusters = label(
+    ng_mask,
+    structure=structure
+)
+
+# クラスタごとの情報を取得
+cluster_results = []
+
+for i in range(1, num_clusters + 1):
+
+    y_idx, x_idx = np.where(labels == i)
+
+    coords = [
+        (map_df.columns[x], map_df.index[y])
+        for y, x in zip(y_idx, x_idx)
+    ]
+
+    cluster_results.append({
+        "Cluster": i,
+        "Count": len(coords),
+        "Max_Diff": np.max(
+            local_diff_abs[y_idx, x_idx]
+        ),
+        "Coordinates": coords
+    })
+
+cluster_df = pd.DataFrame(cluster_results)
+
+print(cluster_df)
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+# 元の測定値マップ
+sns.heatmap(
+    map_df,
+    cmap="coolwarm",
+    center=0,
+    ax=axes[0]
+)
+axes[0].set_title("Original Wafer Map")
+
+# 局所差分マップ
+sns.heatmap(
+    pd.DataFrame(
+        diff_3,
+        index=map_df.index,
+        columns=map_df.columns
+    ),
+    cmap="coolwarm",
+    center=0,
+    ax=axes[1]
+)
+axes[1].set_title("Local Difference Map")
+
+plt.tight_layout()
+plt.show()                        
+                    </code></pre>
         </div>
     </main>
 </body>
