@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>JavaScript</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="JS_3Sigma判定ツール.js" defer></script>    
+</head>
+<body>
+    <header>
+        <section>
+            <nav class="nav">
+                <ul>
+                <li><a href="index.html">home</a></li>
+                <li><a href="TMR.html">TMR関連</a></li>
+                <li><a href="python.html">python</a></li>
+                <li><a href="JMP.html">JMP</a></li>
+                <li><a href="html.html">HTML/CSS</a></li>
+                <li><a href="css.html">電磁気特性</a></li>
+                <li><a href="JavaScript.html">JavaScript</a></li>                
+                <li><a href="statistics.html">統計</a></li>
+                <li><a href="memo.html">memo</a></li>
+                </ul>
+            </nav>
+        </section>
+
+    </header>
+    <main>
+        <div class="sidebar">
+            <p><a href="#nav">TOP</a></p>
+
+            <ol>
+                <li><a href="JavaScript.html">JavaScript</a></li><br>
+                <li><a href="JS_PlusMinus3Sigma計算ツール.html">PlusMinus3Sigma計算ツール</a></li><br>
+                <li><a href="JS_3Sigma判定ツール.html">3Sigma判定ツール</a></li><br>
+            </ol>
+        </div>
+
+        <div class="main_frame">        
+        <h1>3S判定ツール</h1>
+            <div>
+                <label>Ave：</label>
+                <input type="number" id="ave">
+            </div>
+            <br>
+            <div>
+                <label>Sigma：</label>
+                <input type="number" id="sigma">
+            </div>
+            <br>
+            <div>
+                <label>測定値（カンマ区切り）：</label>
+                <br>
+                <textarea id="data" rows="5" cols="40"
+                    placeholder="98, 105, 116, 92, 84, 100"></textarea>
+            </div>
+            <br>
+
+            <button id="checkButton">判定する</button>
+
+            <h2>判定結果</h2>
+            <p id="limit"></p>
+            <div id="result"></div>
+            <div id="ng_count"></div>
+            <div id="resultTable"></div>
+            <p id="error" class="error"></p>            
+        </div>
+    </main>
+</body>
+<footer>
+
+</footer>
+</html>

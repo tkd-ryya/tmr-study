@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>JavaScript</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="JS_PlusMinus3Sigma計算ツール.js" defer></script>
+    <script src="JS_3Sigma判定ツール.js" defer></script>    
+</head>
+<body>
+    <header>
+        <section>
+            <nav class="nav">
+                <ul>
+                <li><a href="index.html">home</a></li>
+                <li><a href="TMR.html">TMR関連</a></li>
+                <li><a href="python.html">python</a></li>
+                <li><a href="JMP.html">JMP</a></li>
+                <li><a href="html.html">HTML/CSS</a></li>
+                <li><a href="css.html">電磁気特性</a></li>
+                <li><a href="JavaScript.html">JavaScript</a></li>                
+                <li><a href="statistics.html">統計</a></li>
+                <li><a href="memo.html">memo</a></li>
+                </ul>
+            </nav>
+        </section>
+
+    </header>
+    <main>
+        <div class="sidebar">
+            <p><a href="#nav">TOP</a></p>
+
+            <ol>
+                <li><a href="JavaScript.html">JavaScript</a></li><br>
+                <li><a href="JS_PlusMinus3Sigma計算ツール.html">PlusMinus3Sigma計算ツール</a></li><br>
+                <li><a href="JS_3Sigma判定ツール.html">3Sigma判定ツール</a></li><br>
+            </ol>
+        </div>
+
+        <div class="main_frame">
+        <h1>±3S計算ツール</h1>
+
+            <p>AveとSigmaを数値を入力してください。</p>
+
+            <div>
+                <label>Ave：</label>
+                <input type="number" id="number1">
+            </div>
+            <div>
+                <label>Sigma：</label>
+                <input type="number" id="number2">
+            </div>
+            <button id="calcButton">計算する</button>
+            <button id="resetButton">値をリセットする</button>
+                <h2>計算結果</h2>
+
+            <p id="result">ここに結果が表示されます。</p>
+            <p id="error" class="error"></p>      
+        </div>
+    </main>
+</body>
+<footer>
+
+</footer>
+</html>
